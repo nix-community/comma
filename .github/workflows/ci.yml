@@ -14,5 +14,5 @@ jobs:
     if: github.repository_owner == 'nix-community'
     steps:
     - uses: actions/checkout@v7
-    - uses: cachix/install-nix-action@v31
+    - uses: cachix/install-nix-action@v32
     - run: nix build --show-trace -L
