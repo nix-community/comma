@@ -86,7 +86,7 @@ impl Installer {
     pub fn detect() -> Self {
         // Listing what is installed is the least that makes nix-env look at
         // the profile
-        let refused = match Command::new(NIX_ENV).arg("--query").output() {
+        let refused = match NIX_ENV.command().arg("--query").output() {
             Ok(output) => !output.status.success() && refused_by_nix_env(&output.stderr),
             Err(err) => {
                 debug!("failed to execute nix-env: {err}");
@@ -113,7 +113,7 @@ impl Installer {
 
         let install_cmd = match self {
             Self::NixEnv => {
-                let mut install_cmd = Command::new(NIX_ENV);
+                let mut install_cmd = NIX_ENV.command();
 
                 install_cmd.args(nixpkgs.nix_env_args());
                 match output {
@@ -124,7 +124,7 @@ impl Installer {
                 install_cmd
             }
             Self::NixProfile { profile } => {
-                let mut install_cmd = Command::new(NIX);
+                let mut install_cmd = NIX.command();
 
                 // `install` is called `add` since nix 2.30, which warns that
                 // the old name is deprecated. Older versions only know
@@ -192,15 +192,17 @@ mod tests {
             nix_path: "nixpkgs=/nix/nixpkgs".to_owned(),
         };
         let unstable = Nixpkgs::Flake("github:nixos/nixpkgs/nixos-unstable".to_owned());
+        let (nix, env) = (NIX.program(), NIX_ENV.program());
+        let (nix, env) = (nix.to_str().unwrap(), env.to_str().unwrap());
 
         assert_eq!(
             command_line(&nix_env.command(&nixpkgs, "cowsay.out")),
-            [NIX_ENV, "-f", "<nixpkgs>", "-iA", "cowsay"]
+            [env, "-f", "<nixpkgs>", "-iA", "cowsay"]
         );
         assert_eq!(
             command_line(&nix_env.command(&nixpkgs, "python3Packages.libxml2.dev")),
             [
-                NIX_ENV,
+                env,
                 "-f",
                 "<nixpkgs>",
                 "-i",
@@ -214,7 +216,7 @@ mod tests {
         assert_eq!(
             command_line(&nix_env.command(&unstable, "cowsay.out")),
             [
-                NIX_ENV,
+                env,
                 "--extra-experimental-features",
                 "flakes",
                 "-f",
@@ -226,7 +228,7 @@ mod tests {
         assert_eq!(
             command_line(&nix_profile.command(&unstable, "cowsay.out")),
             [
-                NIX,
+                nix,
                 "--extra-experimental-features",
                 "nix-command flakes",
                 "profile",

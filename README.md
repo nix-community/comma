@@ -131,6 +131,15 @@ However, it also means you may not run the most up-to-date version of a
 command, specially if you don't run Nix's garbage collector often. If this is
 an issue for you, set `COMMA_CACHING=1`.
 
+## Using another implementation of Nix
+
+To use another implementation of Nix, such as Lix, override the package. With
+the package of this flake, only its wrapper is built again, not comma:
+
+```nix
+environment.systemPackages = [ (pkgs.comma.override { nix = pkgs.lix; }) ];
+```
+
 ## Prebuilt index
 
 https://github.com/nix-community/nix-index-database

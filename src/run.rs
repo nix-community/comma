@@ -21,7 +21,7 @@ pub fn run_command_or_open_shell(
     command: &str,
     trail: &[&str],
 ) -> Command {
-    let mut run_cmd = Command::new(NIX);
+    let mut run_cmd = NIX.command();
 
     run_cmd.args([
         "--extra-experimental-features",
@@ -90,7 +90,7 @@ pub fn exec(mut cmd: Command, cache: Option<Cache>) -> ExitCode {
 }
 
 fn get_command_path(nixpkgs: &Nixpkgs, choice: &str, command: &str) -> Option<String> {
-    let mut run_cmd = Command::new(NIX);
+    let mut run_cmd = NIX.command();
 
     run_cmd.args([
         "--extra-experimental-features",
