@@ -1,7 +1,6 @@
 use std::{
     env,
     path::{Path, PathBuf},
-    process::Command,
     sync::Once,
     time::{Duration, SystemTime},
 };
@@ -80,7 +79,8 @@ fn is_database_old(database_file: &Path) -> bool {
 /// The packages in the nix-index database that have `command`, or the
 /// reason why there are none
 pub fn locate(command: &str) -> Result<Box<[String]>, String> {
-    let nix_locate_output = Command::new(NIX_LOCATE)
+    let nix_locate_output = NIX_LOCATE
+        .command()
         .args(["--minimal", "--at-root", "--whole-name"])
         .arg(format!("/bin/{command}"))
         .output()
